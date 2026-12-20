@@ -19,7 +19,8 @@ class StorageTest(unittest.TestCase):
         self.sdk = stack.enter_context(patch("app.boto3.client"))
         self.client = app.test_client()
         self.note = {"title": "Café", "content": "Hello, 世界!"}
-        self.body = json.dumps(self.note, ensure_ascii=False, indent=2).encode("utf-8")
+        expected = {**self.note, "category": "general"}
+        self.body = json.dumps(expected, ensure_ascii=False, indent=2).encode("utf-8")
 
     def save(self):
         response = self.client.post("/notes", data=self.note)
@@ -42,6 +43,36 @@ class StorageTest(unittest.TestCase):
             Bucket="jblabs-mock", Key=key, Body=self.body, ContentType="application/json"
         )
         self.assertNotEqual(key, self.save())
+        self.assertFalse(self.directory.exists())
+
+    def test_categories(self):
+        form = self.client.get("/").text
+        self.assertIn('<select name="category">', form)
+        for category in ("general", "work", "personal"):
+            self.assertIn(f'<option value="{category}">', form)
+            data = {**self.note, "category": category}
+            result = self.client.post("/notes", data=data)
+            self.assertEqual(result.status_code, 201)
+            path = self.directory.parent / result.json["key"]
+            self.assertEqual(json.loads(path.read_bytes()), data)
+        self.sdk.assert_not_called()
+
+    def test_s3_work(self):
+        os.environ["S3_BUCKET"] = "jblabs-mock"
+        data = {**self.note, "category": "work"}
+        result = self.client.post("/notes", data=data)
+        self.assertEqual(result.status_code, 201)
+        call = self.sdk.return_value.put_object.call_args.kwargs
+        self.assertEqual(call["Key"], result.json["key"])
+        self.assertEqual(json.loads(call["Body"]), data)
+
+    def test_invalid_category(self):
+        for bucket in ("", "jblabs-mock"):
+            os.environ["S3_BUCKET"] = bucket
+            for value in ("", "other", "Work", " "):
+                result = self.client.post("/notes", data={**self.note, "category": value})
+                self.assertEqual(result.status_code, 400)
+        self.sdk.assert_not_called()
         self.assertFalse(self.directory.exists())
 
     def test_routes(self):

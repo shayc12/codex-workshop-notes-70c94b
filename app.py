@@ -4,7 +4,9 @@ from pathlib import Path
 from uuid import uuid4
 
 import boto3
-from flask import Flask, request
+from flask import Flask, render_template_string, request
+
+CATEGORIES = ("general", "work", "personal")
 
 app = Flask(__name__)
 app.config["NOTES_DIR"] = Path(app.root_path) / "notes"
@@ -12,7 +14,7 @@ app.config["NOTES_DIR"] = Path(app.root_path) / "notes"
 
 @app.get("/")
 def index():
-    return """<!doctype html>
+    return render_template_string("""<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <title>Notes</title>
@@ -20,9 +22,16 @@ def index():
 <form method="post" action="notes">
   <p><label>Title <input name="title" required></label></p>
   <p><label>Content <textarea name="content" required></textarea></label></p>
+  <p><label>Category
+    <select name="category">
+      {% for category in categories %}
+      <option value="{{ category }}">{{ category }}</option>
+      {% endfor %}
+    </select>
+  </label></p>
   <button type="submit">Save note</button>
 </form>
-</html>"""
+</html>""", categories=CATEGORIES)
 
 
 @app.post("/notes")
@@ -32,7 +41,11 @@ def save_note():
     if not title.strip() or not content.strip():
         return {"error": "Title and content are required"}, 400
 
-    note = {"title": title, "content": content}
+    category = request.form.get("category", "general")
+    if category not in CATEGORIES:
+        return {"error": "Invalid category"}, 400
+
+    note = {"title": title, "content": content, "category": category}
     filename = f"{uuid4().hex}.json"
     key = f"notes/{filename}"
     body = json.dumps(note, ensure_ascii=False, indent=2).encode("utf-8")
