@@ -1,7 +1,9 @@
 import json
+import os
 from pathlib import Path
 from uuid import uuid4
 
+import boto3
 from flask import Flask, request
 
 app = Flask(__name__)
@@ -31,12 +33,20 @@ def save_note():
         return {"error": "Title and content are required"}, 400
 
     note = {"title": title, "content": content}
-    directory = Path(app.config["NOTES_DIR"])
-    directory.mkdir(parents=True, exist_ok=True)
     filename = f"{uuid4().hex}.json"
-    with (directory / filename).open("x", encoding="utf-8") as file:
-        json.dump(note, file, ensure_ascii=False, indent=2)
-    return {"key": f"notes/{filename}"}, 201
+    key = f"notes/{filename}"
+    body = json.dumps(note, ensure_ascii=False, indent=2).encode("utf-8")
+    bucket = os.getenv("S3_BUCKET")
+    if bucket:
+        boto3.client("s3").put_object(
+            Bucket=bucket, Key=key, Body=body, ContentType="application/json"
+        )
+    else:
+        directory = Path(app.config["NOTES_DIR"])
+        directory.mkdir(parents=True, exist_ok=True)
+        with (directory / filename).open("xb") as file:
+            file.write(body)
+    return {"key": key}, 201
 
 
 @app.get("/health")
