@@ -2,6 +2,7 @@ import json
 import os
 import tempfile
 import unittest
+from contextlib import ExitStack
 from pathlib import Path
 from unittest.mock import patch
 
@@ -10,10 +11,12 @@ from app import app
 
 class StorageTest(unittest.TestCase):
     def setUp(self):
-        self.directory = Path(self.enterContext(tempfile.TemporaryDirectory())) / "notes"
-        self.enterContext(patch.dict(app.config, TESTING=True, NOTES_DIR=self.directory))
-        self.enterContext(patch.dict(os.environ, clear=True))
-        self.sdk = self.enterContext(patch("app.boto3.client"))
+        stack = ExitStack()
+        self.addCleanup(stack.close)
+        self.directory = Path(stack.enter_context(tempfile.TemporaryDirectory())) / "notes"
+        stack.enter_context(patch.dict(app.config, TESTING=True, NOTES_DIR=self.directory))
+        stack.enter_context(patch.dict(os.environ, clear=True))
+        self.sdk = stack.enter_context(patch("app.boto3.client"))
         self.client = app.test_client()
         self.note = {"title": "Café", "content": "Hello, 世界!"}
         self.body = json.dumps(self.note, ensure_ascii=False, indent=2).encode("utf-8")
