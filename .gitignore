@@ -1,0 +1,48 @@
+# Local data and Python
+notes/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+instance/
+
+# Secrets and key material
+.env*
+*.env
+.aws/
+.ssh/
+*secret*
+*credential*
+*.pem
+*.key
+*.p12
+*.pfx
+*.pub
+*.ppk
+id_rsa*
+id_ed25519*
+id_ecdsa*
+*.token
+.netrc
+
+# Runtime
+*.log*
+logs/
+*.pid
+
+# Terraform (commit the provider lock file when generated)
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfvars.json
+*.tfplan*
+*.plan
+tfplan*
+plan
+plans/
+*.plan.json
+*.tfout
+.terraformrc
+terraform.rc
+!.terraform.lock.hcl
