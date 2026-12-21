@@ -6,8 +6,9 @@ set -euo pipefail
     exit 2
 }
 target=$1
-cd /opt/notes-app
-[[ $(systemctl show notes-app -p WorkingDirectory --value) == "$PWD" ]]
+checkout=$(systemctl show notes-app -p WorkingDirectory --value)
+[[ $checkout == /opt/notes || $checkout == /opt/notes-app ]] || exit 1
+cd "$checkout"
 as_app() { runuser -u notesapp -- env GIT_TERMINAL_PROMPT=0 "$@"; }
 update() {
     [[ $(as_app git branch --show-current) == main ]]

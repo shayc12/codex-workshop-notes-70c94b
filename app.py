@@ -153,9 +153,10 @@ def save_note():
         if not title.strip() or not content.strip():
                 return jsonify(error="Title and content are required"), 400
 
-        category = request.form.get("category", "general")
-        if category not in CATEGORIES:
+        categories = request.form.getlist("category") or ["general"]
+        if len(categories) != 1 or categories[0] not in CATEGORIES:
                 return jsonify(error="Invalid category"), 400
+        category = categories[0]
 
         note = {"title": title, "content": content, "category": category}
         filename = f"{uuid4().hex}.json"

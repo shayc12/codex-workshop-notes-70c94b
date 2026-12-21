@@ -85,7 +85,7 @@ class StorageTest(unittest.TestCase):
     def test_invalid_category(self):
         for bucket in ("", "jblabs-mock"):
             os.environ["S3_BUCKET"] = bucket
-            for value in ("", "other", "Work", " "):
+            for value in ("", "other", "Work", " ", ["work", "other"], ["work", "personal"]):
                 result = self.client.post("/notes", data={**self.note, "category": value})
                 self.assertEqual(result.status_code, 400)
         self.sdk.assert_not_called()
