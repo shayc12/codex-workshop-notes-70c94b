@@ -1,50 +1,48 @@
-# Python environments and generated files
+# Local data and Python
+notes/
 .venv/
 venv/
-env/
 __pycache__/
 *.py[cod]
-*.egg-info/
 .pytest_cache/
-.mypy_cache/
-.ruff_cache/
-
-# Local notes and application state/data
-notes/
 instance/
-*.sqlite3
-*.db
-*.state
-*.state.*
 
-# Secrets, private keys, and local configuration
-.env
-.env.*
-!.env.example
+# Secrets and key material
+.env*
+*.env
+.aws/
+.ssh/
+*secret*
+*credential*
 *.pem
 *.key
 *.p12
 *.pfx
+*.pub
+*.ppk
 id_rsa*
 id_ed25519*
-credentials
-credentials.*
-secrets.*
+id_ecdsa*
+*.token
+.netrc
 
-# Terraform state, plans, overrides, and real variable files
+# Runtime
+*.log*
+logs/
+*.pid
+
+# Terraform (commit the provider lock file when generated)
 .terraform/
-*.tfstate
-*.tfstate.*
-*.tfplan
-*.plan
+*.tfstate*
 *.tfvars
 *.tfvars.json
-*_override.tf
-*_override.tf.json
-crash.log
-crash.*.log
-
-# Editor and OS noise
-.DS_Store
-.vscode/
-.idea/
+*.tfplan*
+*.plan
+tfplan*
+plan
+plans/
+*.plan.json
+*.tfout
+.terraformrc
+terraform.rc
+!.terraform.lock.hcl

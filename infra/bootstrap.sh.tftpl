@@ -1,0 +1,39 @@
+#!/bin/bash
+set -euo pipefail
+if command -v apt-get >/dev/null; then
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    apt-get install -y git python3 python3-venv curl ca-certificates
+else
+    dnf install -y git python3 python3-pip
+fi
+id notesapp >/dev/null 2>&1 || useradd --system --create-home --shell /usr/sbin/nologin notesapp
+app=/opt/notes-app
+install -d -o notesapp -g notesapp "$app"
+runuser -u notesapp -- env GIT_TERMINAL_PROMPT=0 GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
+    git -c credential.helper= clone --branch main --single-branch '${repo_url}' "$app"
+cd "$app"
+runuser -u notesapp -- python3 -m venv .venv
+runuser -u notesapp -- .venv/bin/python -m pip install -r requirements.txt
+cat > /etc/systemd/system/notes-app.service <<'UNIT'
+[Unit]
+Description=Workshop notes
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=notesapp
+Group=notesapp
+WorkingDirectory=/opt/notes-app
+Environment=FLASK_DEBUG=0
+Environment=S3_BUCKET=${bucket}
+Environment=AWS_DEFAULT_REGION=us-east-1
+ExecStart=/opt/notes-app/.venv/bin/gunicorn --workers 1 --bind 0.0.0.0:8080 app:app
+Restart=on-failure
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+systemctl enable --now notes-app
