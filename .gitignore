@@ -1,0 +1,50 @@
+# Python environments and generated files
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local notes and application state/data
+notes/
+instance/
+*.sqlite3
+*.db
+*.state
+*.state.*
+
+# Secrets, private keys, and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials
+credentials.*
+secrets.*
+
+# Terraform state, plans, overrides, and real variable files
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.plan
+*.tfvars
+*.tfvars.json
+*_override.tf
+*_override.tf.json
+crash.log
+crash.*.log
+
+# Editor and OS noise
+.DS_Store
+.vscode/
+.idea/
