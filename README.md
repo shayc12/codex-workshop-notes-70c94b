@@ -18,9 +18,9 @@ python3 -m venv .venv
 
 Open http://localhost:8080/ or the forwarded URL with a trailing slash. Enter a title and content, choose general, work or personal, and select **Save note**. Browser form submissions return to the editor and show the saved note in **My notes** when using local storage. API clients that request JSON receive HTTP 201 and a key. An omitted category defaults to general. An invalid category or blank title or content returns 400.
 
-Run `./scripts/check_app.sh` from a second terminal. It expects HTTP 200 and JSON status `ok` from `/health`. The tests use temporary storage and mocked S3. Neither check proves a live S3 write.
+Run `./scripts/check_app.sh` from a second terminal. It expects HTTP 200 and JSON status `ok` from `/health`. The unit tests use temporary local storage and a mocked boto3 client (`jblabs-mock`) for S3 calls. They verify the request arguments and UTF-8 JSON payload, but do not contact AWS or prove a live bucket write.
 
-**Compatibility.** The original Ubuntu 22.04 bootstrap failed because python-dateutil 4.0.0 requires Python 3.11 or newer. The existing server was recovered in place. Fresh virtual environment installs and tests passed on Python 3.10.12 with python-dateutil 2.9.0.post0, six 1.17.0 and ExitStack for test cleanup. A fresh EC2 bootstrap with the corrected pins has not been tested.
+**Compatibility.** The original Ubuntu 22.04 bootstrap failed because python-dateutil 4.0.0 requires Python 3.11 or newer. The existing server was recovered in place. The pinned dependencies and all 7 unit tests pass in an isolated Python 3.10.20 virtual environment on the training host; the interpreter was built from the SHA-256-verified official Python.org source archive. A fresh EC2 bootstrap with the corrected pins has not been tested.
 
 ## Prepare a first deployment
 
