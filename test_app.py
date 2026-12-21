@@ -47,7 +47,7 @@ class StorageTest(unittest.TestCase):
 
     def test_categories(self):
         form = self.client.get("/").text
-        self.assertIn('<select name="category">', form)
+        self.assertIn('name="category"', form)
         for category in ("general", "work", "personal"):
             self.assertIn(f'<option value="{category}">', form)
             data = {**self.note, "category": category}
@@ -55,6 +55,22 @@ class StorageTest(unittest.TestCase):
             self.assertEqual(result.status_code, 201)
             path = self.directory.parent / result.json["key"]
             self.assertEqual(json.loads(path.read_bytes()), data)
+        self.sdk.assert_not_called()
+
+    def test_browser_save_redirects_and_lists_local_note(self):
+        response = self.client.post(
+            "/notes",
+            data={**self.note, "category": "work"},
+            headers={"Accept": "text/html"},
+        )
+        self.assertEqual(response.status_code, 303)
+        self.assertRegex(response.headers["Location"], r"^\./\?saved=[0-9a-f]{32}$")
+        saved_id = response.headers["Location"].split("=", 1)[1]
+        page = self.client.get(f"/?saved={saved_id}")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn(b"Note saved successfully.", page.data)
+        self.assertIn(self.note["title"].encode(), page.data)
+        self.assertIn(self.note["content"].encode(), page.data)
         self.sdk.assert_not_called()
 
     def test_s3_work(self):

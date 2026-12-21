@@ -1,6 +1,6 @@
 # Workshop Notes
 
-This Flask app saves UTF-8 JSON under `notes/<id>.json`. With `S3_BUCKET` unset it writes locally. On EC2 it uses boto3 and the instance role. The app has no login or TLS. Restrict access and use synthetic data only.
+This Flask app uses a responsive Note Studio editor with a **My notes** sidebar. It saves UTF-8 JSON under `notes/<id>.json`. With `S3_BUCKET` unset it writes locally and lists those saved notes in the sidebar. On EC2 it uses boto3 and the instance role; the deployment role is write-only, so remotely stored S3 notes are not listed. The app has no login or TLS. Restrict access and use synthetic data only.
 
 ## Run locally
 
@@ -16,7 +16,7 @@ python3 -m venv .venv
 .venv/bin/gunicorn --workers 1 --bind localhost:8080 app:app
 ```
 
-Open http://localhost:8080/ or the forwarded URL with a trailing slash. Enter a title and content, choose general, work or personal, and select **Save note**. A successful form POST to `/notes` returns HTTP 201 and a key. An omitted category defaults to general. An invalid category or blank title or content returns 400.
+Open http://localhost:8080/ or the forwarded URL with a trailing slash. Enter a title and content, choose general, work or personal, and select **Save note**. Browser form submissions return to the editor and show the saved note in **My notes** when using local storage. API clients that request JSON receive HTTP 201 and a key. An omitted category defaults to general. An invalid category or blank title or content returns 400.
 
 Run `./scripts/check_app.sh` from a second terminal. It expects HTTP 200 and JSON status `ok` from `/health`. The tests use temporary storage and mocked S3. Neither check proves a live S3 write.
 
